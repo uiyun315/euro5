@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EURO5 LIVE | 유럽 5대 축구 리그 데이터 포털</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#0B0F19',
+              900: '#131A2A',
+              800: '#1B253B',
+              700: '#25324E',
+            },
+            neon: {
+              emerald: '#00FF85',
+              gold: '#F59E0B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0B0F19;
+      color: #F1F5F9;
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      overflow-x: hidden;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B0F19;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #25324E;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+    /* Glassmorphism utility */
+    .glass-card {
+      background: rgba(19, 26, 42, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .pulse-dot {
+      animation: pulseGlow 1.8s infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+    }
+    .fade-in {
+      animation: fadeIn 0.28s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-300">
+
+  <!-- ==================== 상단 고정 네비게이션 바 ==================== -->
+  <header class="sticky top-0 z-40 bg-[#0B0F19]/90 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- 로고 -->
+        <button onclick="switchTab('dashboard')" class="flex items-center gap-2.5 group focus:outline-none">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition">
+            <i class="fa-solid fa-futbol text-navy-950 text-lg"></i>
+          </div>
+          <div class="text-left">
+            <div class="flex items-center gap-1.5">
+              <span class="font-black text-lg tracking-tight text-white">EURO5</span>
+              <span class="px-1.5 py-0.5 text-[10px] font-extrabold uppercase rounded bg-emerald-400/15 text-[#00FF85] border border-emerald-400/30">LIVE</span>
+            </div>
+            <p class="text-[10px] text-slate-400 hidden sm:block -mt-0.5">2026-27 유럽 5대 리그 데이터 포털</p>
+          </div>
+        </button>
+
+        <!-- 데스크톱 네비게이션 -->
+        <nav class="hidden md:flex items-center gap-1 bg-navy-900/80 p-1 rounded-xl border border-white/5">
+          <button data-nav="dashboard" onclick="switchTab('dashboard')" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
+            <i class="fa-solid fa-chart-pie text-xs"></i> 대시보드
+          </button>
+          <button data-nav="standings" onclick="switchTab('standings')" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
+            <i class="fa-solid fa-list-ol text-xs"></i> 2026-27 실시간 순위
+          </button>
+          <button data-nav="fixtures" onclick="switchTab('fixtures')" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
+            <i class="fa-regular fa-calendar-days text-xs"></i> 남은 경기 일정
+          </button>
+          <button data-nav="archive" onclick="switchTab('archive')" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
+            <i class="fa-solid fa-trophy text-xs"></i> 역대 성적 & 아카이브
+          </button>
+        </nav>
+
+        <!-- 우측 상태 & 새로고침 버튼 -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="hidden lg:flex flex-col items-end text-right">
+            <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
+              <span class="w-2 h-2 rounded-full bg-[#00FF85] pulse-dot"></span>
+              <span>실시간 동기화됨</span>
+            </div>
+            <span id="last-updated-time" class="text-[11px] text-slate-400">2026.12.19 21:05:00 KST</span>
+          </div>
+          <button id="refresh-btn" onclick="simulateRefresh()" class="px-3 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 border border-white/10 text-xs sm:text-sm font-semibold text-slate-200 flex items-center gap-2 transition active:scale-95">
+            <i id="refresh-icon" class="fa-solid fa-arrows-rotate text-[#00FF85]"></i>
+            <span class="hidden sm:inline">새로고침</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 모바일 네비게이션 바 -->
+      <div class="flex md:hidden items-center gap-1 overflow-x-auto pb-2.5 pt-0.5 no-scrollbar">
+        <button data-nav="dashboard" onclick="switchTab('dashboard')" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition">대시보드</button>
+        <button data-nav="standings" onclick="switchTab('standings')" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition">실시간 순위</button>
+        <button data-nav="fixtures" onclick="switchTab('fixtures')" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition">남은 경기 일정</button>
+        <button data-nav="archive" onclick="switchTab('archive')" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition">역대 아카이브</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 메인 콘텐츠 영역 ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- 1. 대시보드 뷰 -->
+    <section id="view-dashboard" class="space-y-8 fade-in">
+      <!-- 상단 히어로 배너 -->
+      <div class="relative overflow-hidden rounded-2xl glass-card p-6 sm:p-8 border border-white/10">
+        <div class="absolute -right-16 -top-16 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -left-16 -bottom-16 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-emerald-300 mb-3">
+              <span class="w-2 h-2 rounded-full bg-[#00FF85] pulse-dot"></span>
+              2026-27 시즌 중반 · 2026년 12월 19일 기준
+            </div>
+            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white">
+              유럽 5대 리그 <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#00FF85] to-amber-400">실시간 통합 브리핑</span>
+            </h1>
+            <p class="mt-2 text-sm sm:text-base text-slate-400 max-w-2xl">
+              프리미어리그·라리가·분데스리가·세리에 A·리그 1의 실시간 순위, KST 기준 연말 박싱데이 빅매치 일정, 그리고 역대 우승 아카이브를 한눈에 탐색하세요.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="switchTab('standings')" class="px-5 py-3 rounded-xl bg-[#00FF85] hover:bg-emerald-300 text-navy-950 font-bold text-sm transition shadow-lg shadow-emerald-500/20 flex items-center gap-2">
+              <i class="fa-solid fa-table-list"></i> 전체 순위표 보기
+            </button>
+            <button onclick="switchTab('fixtures')" class="px-5 py-3 rounded-xl bg-navy-800 hover:bg-navy-700 text-white font-bold text-sm border border-white/10 transition flex items-center gap-2">
+              <i class="fa-regular fa-clock text-amber-400"></i> 빅매치 일정 확인
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5대 리그 현재 1위 팀 요약 카드 -->
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
+            <i class="fa-solid fa-crown text-amber-400"></i> 5대 리그 현재 선두 (1위)
+          </h2>
+          <span class="text-xs text-slate-400">팀 카드 클릭 시 상세 요약 모달</span>
+        </div>
+        <div id="dashboard-leaders-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <!-- JS로 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 하단 2컬럼: 오늘/이번 주 빅매치 하이라이트 + 리그별 선두 승점/득실 비교 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 빅매치 하이라이트 -->
+        <div class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-5">
+            <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+              <i class="fa-solid fa-fire text-rose-500"></i> 이번 주 빅매치 하이라이트 (KST)
+            </h2>
+            <button onclick="switchTab('fixtures')" class="text-xs font-semibold text-[#00FF85] hover:underline">전체 일정 &rarr;</button>
+          </div>
+          <div id="dashboard-bigmatches" class="space-y-3">
+            <!-- JS로 렌더링 -->
+          </div>
+        </div>
+
+        <!-- 리그별 선두 팀 승점 & 경기당 승점 추이 요약 -->
+        <div class="lg:col-span-5 glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-5">
+              <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+                <i class="fa-solid fa-chart-simple text-[#00FF85]"></i> 선두 팀 경기당 승점(PPG) 비교
+              </h2>
+              <span class="text-xs text-slate-400">2026-27 시즌</span>
+            </div>
+            <div id="dashboard-ppg-chart" class="space-y-4">
+              <!-- JS로 렌더링 -->
+            </div>
+          </div>
+
+          <!-- 주요 시즌 이슈 스포트라이트 -->
+          <div class="mt-6 pt-5 border-t border-white/10">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-2">2026-27 시즌 핵심 트렌드</div>
+            <ul class="space-y-2 text-xs text-slate-300">
+              <li class="flex items-start gap-2">
+                <i class="fa-solid fa-bolt text-[#00FF85] mt-0.5"></i>
+                <span><strong class="text-white">라치오 무패 행진:</strong> 세리에 A 15경기 12승 3무 0패(승점 39)로 단독 선두 질주 중.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i class="fa-solid fa-bolt text-rose-400 mt-0.5"></i>
+                <span><strong class="text-white">바르셀로나 화력 폭발:</strong> 라리가 16R 기준 승점 48점, 하피냐 22골로 압도적 득점 선두.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i class="fa-solid fa-bolt text-amber-400 mt-0.5"></i>
+                <span><strong class="text-white">아스널 2연패 도전:</strong> 지난 시즌 22년 만의 우승에 이어 올 시즌도 승점 34점으로 EPL 1위 수성.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 2026-27 실시간 순위 뷰 -->
+    <section id="view-standings" class="hidden space-y-6 fade-in">
+      <!-- 리그 선택 탭 -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div id="standings-league-tabs" class="flex items-center gap-2 overflow-x-auto pb-1">
+          <!-- JS로 생성 -->
+        </div>
+
+        <!-- 검색 및 정렬 -->
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1 md:w-56">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input id="standings-search" type="text" placeholder="팀 이름 검색..." oninput="renderStandingsTable()"
+              class="w-full pl-8 pr-3 py-2 rounded-xl bg-navy-900 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#00FF85]" />
+          </div>
+          <select id="standings-sort" onchange="renderStandingsTable()"
+            class="px-3 py-2 rounded-xl bg-navy-900 border border-white/10 text-sm text-slate-200 focus:outline-none focus:border-[#00FF85]">
+            <option value="rank">순위순</option>
+            <option value="gd">득실차순</option>
+            <option value="won">최다승순</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 리그 헤더 배너 -->
+      <div id="standings-league-banner" class="rounded-2xl p-5 sm:p-6 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <!-- JS로 렌더링 -->
+      </div>
+
+      <!-- 순위표 테이블 -->
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-white/10 bg-navy-950/60 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-400">
+                <th class="py-3.5 pl-4 pr-2 w-12 text-center">순위</th>
+                <th class="py-3.5 px-3">팀명</th>
+                <th class="py-3.5 px-2 text-center">경기</th>
+                <th class="py-3.5 px-2 text-center">승</th>
+                <th class="py-3.5 px-2 text-center">무</th>
+                <th class="py-3.5 px-2 text-center">패</th>
+                <th class="py-3.5 px-2 text-center">득실차</th>
+                <th class="py-3.5 px-3 text-center text-white">승점</th>
+                <th class="py-3.5 px-4 text-center hidden md:table-cell">최근 5경기</th>
+              </tr>
+            </thead>
+            <tbody id="standings-tbody" class="divide-y divide-white/5 text-sm">
+              <!-- JS로 렌더링 -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 범례 -->
+        <div class="px-5 py-3.5 bg-navy-950/50 border-t border-white/10 flex flex-wrap items-center gap-4 text-xs text-slate-400">
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span> UEFA 챔피언스리그 (UCL)</div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-sky-400"></span> UEFA 유로파리그 (UEL)</div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span> 강등권 / 승강 플레이오프</div>
+          <div class="ml-auto text-[11px] text-slate-500">* 팀 행을 클릭하면 상세 요약 모달이 열립니다.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 남은 경기 일정 뷰 -->
+    <section id="view-fixtures" class="hidden space-y-6 fade-in">
+      <!-- 상단 필터 바 -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2" id="fixtures-league-filters">
+          <!-- JS로 렌더링 -->
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="fixtures-date-filter" onchange="renderFixtures()"
+            class="px-3 py-2 rounded-xl bg-navy-950 border border-white/10 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-[#00FF85]">
+            <option value="all">전체 날짜 (12월 19일 ~ 28일)</option>
+            <option value="2026-12-19">12월 19일 (토)</option>
+            <option value="2026-12-20">12월 20일 (일)</option>
+            <option value="2026-12-21">12월 21일 (월)</option>
+            <option value="2026-12-22">12월 22일 (화)</option>
+            <option value="2026-12-26">12월 26일 (토) 박싱데이</option>
+            <option value="2026-12-27">12월 27일 (일) 박싱데이</option>
+            <option value="2026-12-28">12월 28일 (월)</option>
+          </select>
+          <button id="fav-only-btn" onclick="toggleFavOnly()"
+            class="px-3.5 py-2 rounded-xl bg-navy-950 border border-white/10 text-xs sm:text-sm font-semibold text-slate-300 hover:text-amber-400 transition flex items-center gap-1.5">
+            <i class="fa-regular fa-star"></i> 관심 경기만
+          </button>
+        </div>
+      </div>
+
+      <!-- 일정 카드 리스트 -->
+      <div id="fixtures-list" class="space-y-4">
+        <!-- JS로 렌더링 -->
+      </div>
+    </section>
+
+    <!-- 4. 역대 성적 & 아카이브 뷰 -->
+    <section id="view-archive" class="hidden space-y-8 fade-in">
+      <!-- 역대 최다 우승 클럽 비교 차트 -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
+              <i class="fa-solid fa-medal text-amber-400"></i> 5대 리그 역대 최다 우승 클럽 TOP 5
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">2025-26 시즌 종료 기준 통산 리그 우승 횟수</p>
+          </div>
+          <div id="archive-chart-tabs" class="flex flex-wrap gap-1.5">
+            <!-- JS로 렌더링 -->
+          </div>
+        </div>
+        <div id="archive-bar-chart" class="space-y-3.5">
+          <!-- JS로 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 최근 시즌 우승/준우승/득점왕 아카이브 테이블 -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
+              <i class="fa-solid fa-book-open text-[#00FF85]"></i> 최근 시즌별 우승 & 득점왕 아카이브
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">2025-26 시즌부터 2020-21 시즌까지 5대 리그 공식 기록</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="archive-league-filter" onchange="renderArchiveTable()"
+              class="px-3 py-2 rounded-xl bg-navy-950 border border-white/10 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-[#00FF85]">
+              <option value="all">전체 리그 비교</option>
+              <option value="epl">프리미어리그</option>
+              <option value="laliga">라리가</option>
+              <option value="bundesliga">분데스리가</option>
+              <option value="seriea">세리에 A</option>
+              <option value="ligue1">리그 1</option>
+            </select>
+            <input id="archive-search" type="text" placeholder="시즌, 팀, 득점왕 검색..." oninput="renderArchiveTable()"
+              class="px-3 py-2 rounded-xl bg-navy-950 border border-white/10 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#00FF85]" />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-white/10 bg-navy-950/60 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-400">
+                <th class="py-3 px-4">시즌</th>
+                <th class="py-3 px-4">리그</th>
+                <th class="py-3 px-4">우승팀 (통산)</th>
+                <th class="py-3 px-4">준우승팀</th>
+                <th class="py-3 px-4">득점왕 (골)</th>
+                <th class="py-3 px-4 hidden lg:table-cell">비고</th>
+              </tr>
+            </thead>
+            <tbody id="archive-tbody" class="divide-y divide-white/5 text-sm">
+              <!-- JS로 렌더링 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 푸터 ==================== -->
+  <footer class="border-t border-white/10 bg-navy-950/80 py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-slate-300">EURO5 LIVE</span>
+        <span>&middot;</span>
+        <span>2026-27 유럽 5대 리그 실시간 데이터 포털</span>
+      </div>
+      <div>모든 경기 시간은 한국 표준시(KST) 기준입니다.</div>
+    </div>
+  </footer>
+
+  <!-- ==================== 팀 상세 모달 ==================== -->
+  <div id="team-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-md rounded-2xl p-6 border border-white/15 shadow-2xl fade-in relative">
+      <button onclick="closeTeamModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white transition">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div id="team-modal-content">
+        <!-- JS로 채워짐 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 토스트 알림 ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-navy-800 border border-emerald-400/40 text-sm font-semibold text-white shadow-xl">
+    <i class="fa-solid fa-circle-check text-[#00FF85]"></i>
+    <span id="toast-msg">데이터가 최신 상태로 업데이트되었습니다.</span>
+  </div>
+
+  <!-- ==================== 스크립트 ==================== -->
+  <script>
+    // =========================================================================
+    // 1. 리그 메타데이터 & 컬러 테마
+    // =========================================================================
+    const LEAGUES = {
+      epl: {
+        id: 'epl',
+        name: '프리미어리그',
+        shortName: 'EPL',
+        country: '잉글랜드',
+        round: '15R 기준',
+        primary: '#00FF85',
+        bgAccent: '#38003C',
+        badgeBg: 'bg-[#38003C] text-[#00FF85] border-[#00FF85]/30',
+        barColor: '#00FF85',
+        uclSpots: 4,
+        uelSpots: 5,
+        relegationStart: 18
+      },
+      laliga: {
+        id: 'laliga',
+        name: '라리가',
+        shortName: 'LaLiga',
+        country: '스페인',
+        round: '16R 기준',
+        primary: '#FF4B44',
+        bgAccent: '#3A1215',
+        badgeBg: 'bg-[#FF4B44]/15 text-[#FF4B44] border-[#FF4B44]/30',
+        barColor: '#FF4B44',
+        uclSpots: 4,
+        uelSpots: 5,
+        relegationStart: 18
+      },
+      bundesliga: {
+        id: 'bundesliga',
+        name: '분데스리가',
+        shortName: 'Bundesliga',
+        country: '독일',
+        round: '13~14R 기준',
+        primary: '#D20515',
+        bgAccent: '#36090D',
+        badgeBg: 'bg-[#D20515]/20 text-[#FF5A65] border-[#D20515]/40',
+        barColor: '#D20515',
+        uclSpots: 4,
+        uelSpots: 5,
+        relegationStart: 16
+      },
+      seriea: {
+        id: 'seriea',
+        name: '세리에 A',
+        shortName: 'Serie A',
+        country: '이탈리아',
+        round: '15R 기준',
+        primary: '#008FD7',
+        bgAccent: '#09243B',
+        badgeBg: 'bg-[#008FD7]/20 text-[#38BDF8] border-[#008FD7]/40',
+        barColor: '#008FD7',
+        uclSpots: 4,
+        uelSpots: 5,
+        relegationStart: 18
+      },
+      ligue1: {
+        id: 'ligue1',
+        name: '리그 1',
+        shortName: 'Ligue 1',
+        country: '프랑스',
+        round: '14R 기준',
+        primary: '#DAE025',
+        bgAccent: '#091C3E',
+        badgeBg: 'bg-[#091C3E] text-[#DAE025] border-[#DAE025]/40',
+        barColor: '#DAE025',
+        uclSpots: 3,
+        uelSpots: 4,
+        relegationStart: 16
+      }
+    };
+
+    // =========================================================================
+    // 2. 2026-27 시즌 실시간 순위 데이터 (2026년 12월 19일 기준)
+    // =========================================================================
+    const STANDINGS_DATA = {
+      epl: [
+        { rank: 1, team: '아스널', played: 15, won: 10, drawn: 4, lost: 1, gd: 13, pts: 34, form: ['W','W','D','W','W'], note: '디펜딩 챔피언' },
+        { rank: 2, team: '맨체스터 시티', played: 15, won: 8, drawn: 4, lost: 3, gd: 10, pts: 28, form: ['W','D','W','L','W'] },
+        { rank: 3, team: '브라이턴', played: 15, won: 8, drawn: 3, lost: 4, gd: 17, pts: 27, form: ['W','W','L','W','D'] },
+        { rank: 4, team: '리버풀', played: 15, won: 7, drawn: 5, lost: 3, gd: 6, pts: 26, form: ['D','W','W','D','L'] },
+        { rank: 5, team: '브렌트퍼드', played: 15, won: 6, drawn: 7, lost: 2, gd: 15, pts: 25, form: ['D','W','D','W','D'] },
+        { rank: 6, team: '헐 시티', played: 15, won: 7, drawn: 3, lost: 5, gd: 4, pts: 24, form: ['W','L','W','W','D'] },
+        { rank: 7, team: '리즈 유나이티드', played: 15, won: 7, drawn: 3, lost: 5, gd: 3, pts: 24, form: ['W','W','D','L','W'] },
+        { rank: 8, team: '첼시', played: 15, won: 6, drawn: 5, lost: 4, gd: 5, pts: 23, form: ['D','W','L','W','D'] },
+        { rank: 9, team: '애스턴 빌라', played: 15, won: 6, drawn: 4, lost: 5, gd: 2, pts: 22, form: ['L','W','D','W','L'] },
+        { rank: 10, team: '뉴캐슬', played: 15, won: 6, drawn: 4, lost: 5, gd: 1, pts: 22, form: ['W','D','L','W','D'] },
+        { rank: 11, team: '본머스', played: 15, won: 6, drawn: 4, lost: 5, gd: -1, pts: 22, form: ['L','W','W','D','L'] },
+        { rank: 12, team: '토트넘', played: 15, won: 5, drawn: 5, lost: 5, gd: 0, pts: 20, form: ['D','L','W','D','W'] },
+        { rank: 13, team: '에버턴', played: 15, won: 5, drawn: 3, lost: 7, gd: -4, pts: 18, form: ['L','W','L','D','W'] },
+        { rank: 14, team: '노팅엄 포레스트', played: 15, won: 4, drawn: 3, lost: 8, gd: -7, pts: 15, form: ['L','D','L','W','L'] },
+        { rank: 15, team: '코번트리', played: 15, won: 4, drawn: 3, lost: 8, gd: -9, pts: 15, form: ['L','L','W','D','L'] },
+        { rank: 16, team: '풀럼', played: 15, won: 3, drawn: 4, lost: 8, gd: -8, pts: 13, form: ['D','L','L','D','L'] },
+        { rank: 17, team: '선덜랜드', played: 15, won: 3, drawn: 4, lost: 8, gd: -10, pts: 13, form: ['L','D','L','W','L'] },
+        { rank: 18, team: '입스위치', played: 15, won: 3, drawn: 3, lost: 9, gd: -11, pts: 12, form: ['L','L','D','L','W'] },
+        { rank: 19, team: '맨체스터 유나이티드', played: 15, won: 2, drawn: 5, lost: 8, gd: -12, pts: 11, form: ['L','D','L','L','D'] },
+        { rank: 20, team: '크리스털 팰리스', played: 15, won: 2, drawn: 5, lost: 8, gd: -14, pts: 11, form: ['L','L','D','L','L'] }
+      ],
+      laliga: [
+        { rank: 1, team: '바르셀로나', played: 16, won: 16, drawn: 0, lost: 0, gd: 36, pts: 48, form: ['W','W','W','W','W'], note: '하피냐 22골 선두' },
+        { rank: 2, team: '레알 마드리드', played: 16, won: 12, drawn: 4, lost: 0, gd: 22, pts: 40, form: ['W','W','D','W','W'] },
+        { rank: 3, team: '아틀레티코 마드리드', played: 16, won: 10, drawn: 5, lost: 1, gd: 16, pts: 35, form: ['W','D','W','W','D'] },
+        { rank: 4, team: '레알 베티스', played: 16, won: 9, drawn: 4, lost: 3, gd: 11, pts: 31, form: ['W','L','W','W','D'] },
+        { rank: 5, team: '세비야', played: 16, won: 7, drawn: 5, lost: 4, gd: 6, pts: 26, form: ['D','W','W','L','W'] },
+        { rank: 6, team: '레알 소시에다드', played: 16, won: 7, drawn: 4, lost: 5, gd: 5, pts: 25, form: ['W','L','D','W','W'] },
+        { rank: 7, team: '비야레알', played: 16, won: 6, drawn: 6, lost: 4, gd: 4, pts: 24, form: ['D','W','D','L','W'] },
+        { rank: 8, team: '아틀레틱 빌바오', played: 16, won: 6, drawn: 5, lost: 5, gd: 3, pts: 23, form: ['W','D','L','W','D'] },
+        { rank: 9, team: '셀타 비고', played: 16, won: 6, drawn: 3, lost: 7, gd: -1, pts: 21, form: ['L','W','L','W','D'] },
+        { rank: 10, team: '에스파뇰', played: 16, won: 5, drawn: 5, lost: 6, gd: -2, pts: 20, form: ['D','W','L','D','W'] },
+        { rank: 11, team: '오사수나', played: 16, won: 5, drawn: 4, lost: 7, gd: -4, pts: 19, form: ['L','D','W','L','D'] },
+        { rank: 12, team: '지로나', played: 16, won: 5, drawn: 3, lost: 8, gd: -5, pts: 18, form: ['W','L','L','D','W'] },
+        { rank: 13, team: '마요르카', played: 16, won: 4, drawn: 5, lost: 7, gd: -6, pts: 17, form: ['D','L','D','W','L'] },
+        { rank: 14, team: '라요 바예카노', played: 16, won: 4, drawn: 4, lost: 8, gd: -8, pts: 16, form: ['L','W','L','D','L'] },
+        { rank: 15, team: '발렌시아', played: 16, won: 3, drawn: 6, lost: 7, gd: -9, pts: 15, form: ['D','L','D','L','W'] },
+        { rank: 16, team: '헤타페', played: 16, won: 3, drawn: 5, lost: 8, gd: -10, pts: 14, form: ['L','D','L','D','L'] },
+        { rank: 17, team: '알라베스', played: 16, won: 3, drawn: 4, lost: 9, gd: -11, pts: 13, form: ['L','L','W','L','D'] },
+        { rank: 18, team: '라스 팔마스', played: 16, won: 3, drawn: 3, lost: 10, gd: -13, pts: 12, form: ['L','L','D','L','W'] },
+        { rank: 19, team: '레가네스', played: 16, won: 2, drawn: 4, lost: 10, gd: -15, pts: 10, form: ['L','D','L','L','L'] },
+        { rank: 20, team: '바야돌리드', played: 16, won: 2, drawn: 2, lost: 12, gd: -19, pts: 8, form: ['L','L','L','D','L'] }
+      ],
+      bundesliga: [
+        { rank: 1, team: '보루시아 도르트문트', played: 13, won: 9, drawn: 3, lost: 1, gd: 12, pts: 30, form: ['W','W','D','W','W'] },
+        { rank: 2, team: '바이에른 뮌헨', played: 14, won: 8, drawn: 5, lost: 1, gd: 21, pts: 29, form: ['W','D','W','W','D'] },
+        { rank: 3, team: '바이어 레버쿠젠', played: 13, won: 9, drawn: 1, lost: 3, gd: 13, pts: 28, form: ['W','W','L','W','W'] },
+        { rank: 4, team: 'SC 프라이부르크', played: 13, won: 8, drawn: 3, lost: 2, gd: 14, pts: 27, form: ['W','D','W','W','D'] },
+        { rank: 5, team: 'RB 라이프치히', played: 13, won: 7, drawn: 1, lost: 5, gd: 13, pts: 22, form: ['L','W','W','L','W'] },
+        { rank: 6, team: '프랑크푸르트', played: 13, won: 6, drawn: 2, lost: 5, gd: 4, pts: 20, form: ['W','L','D','W','L'] },
+        { rank: 7, team: '베르더 브레멘', played: 13, won: 5, drawn: 4, lost: 4, gd: 2, pts: 19, form: ['D','W','D','W','L'] },
+        { rank: 8, team: '엘버스베르크', played: 13, won: 5, drawn: 4, lost: 4, gd: 1, pts: 19, form: ['W','D','L','W','D'] },
+        { rank: 9, team: '아우크스부르크', played: 13, won: 5, drawn: 3, lost: 5, gd: -2, pts: 18, form: ['L','W','D','L','W'] },
+        { rank: 10, team: '슈투트가르트', played: 13, won: 5, drawn: 2, lost: 6, gd: 0, pts: 17, form: ['W','L','L','W','D'] },
+        { rank: 11, team: '쾰른', played: 13, won: 4, drawn: 4, lost: 5, gd: -3, pts: 16, form: ['D','L','W','D','L'] },
+        { rank: 12, team: '마인츠', played: 13, won: 4, drawn: 4, lost: 5, gd: -4, pts: 16, form: ['L','D','W','L','D'] },
+        { rank: 13, team: '호펜하임', played: 13, won: 4, drawn: 4, lost: 5, gd: -5, pts: 16, form: ['D','W','L','D','L'] },
+        { rank: 14, team: '함부르크', played: 13, won: 4, drawn: 4, lost: 5, gd: -6, pts: 16, form: ['L','D','W','L','D'] },
+        { rank: 15, team: '파더보른', played: 13, won: 3, drawn: 4, lost: 6, gd: -9, pts: 13, form: ['L','L','D','W','L'] },
+        { rank: 16, team: '샬케 04', played: 13, won: 2, drawn: 4, lost: 7, gd: -13, pts: 10, form: ['L','D','L','L','D'] },
+        { rank: 17, team: '우니온 베를린', played: 13, won: 1, drawn: 4, lost: 8, gd: -17, pts: 7, form: ['L','L','D','L','L'] },
+        { rank: 18, team: '묀헨글라트바흐', played: 13, won: 1, drawn: 3, lost: 9, gd: -21, pts: 6, form: ['L','L','L','D','L'] }
+      ],
+      seriea: [
+        { rank: 1, team: '라치오', played: 15, won: 12, drawn: 3, lost: 0, gd: 21, pts: 39, form: ['W','W','W','D','W'], note: '리그 유일 무패' },
+        { rank: 2, team: '인테르 밀란', played: 15, won: 10, drawn: 4, lost: 1, gd: 19, pts: 34, form: ['W','D','W','W','W'] },
+        { rank: 3, team: 'AC 밀란', played: 15, won: 10, drawn: 4, lost: 1, gd: 16, pts: 34, form: ['W','W','D','W','D'] },
+        { rank: 4, team: 'AS 로마', played: 15, won: 10, drawn: 3, lost: 2, gd: 27, pts: 33, form: ['W','W','W','L','W'] },
+        { rank: 5, team: '코모 1907', played: 15, won: 10, drawn: 2, lost: 3, gd: 12, pts: 32, form: ['W','W','L','W','W'] },
+        { rank: 6, team: '프로시노네', played: 15, won: 8, drawn: 3, lost: 4, gd: 7, pts: 27, form: ['W','D','W','L','W'] },
+        { rank: 7, team: '유벤투스', played: 15, won: 6, drawn: 6, lost: 3, gd: 5, pts: 24, form: ['D','W','D','D','W'] },
+        { rank: 8, team: '볼로냐', played: 15, won: 6, drawn: 4, lost: 5, gd: 2, pts: 22, form: ['W','L','D','W','L'] },
+        { rank: 9, team: '아탈란타', played: 15, won: 6, drawn: 4, lost: 5, gd: 1, pts: 22, form: ['L','W','W','L','D'] },
+        { rank: 10, team: '나폴리', played: 15, won: 5, drawn: 5, lost: 5, gd: 0, pts: 20, form: ['D','L','W','D','L'] },
+        { rank: 11, team: '제노아', played: 15, won: 4, drawn: 5, lost: 6, gd: -4, pts: 17, form: ['D','W','L','D','L'] },
+        { rank: 12, team: '칼리아리', played: 15, won: 4, drawn: 5, lost: 6, gd: -5, pts: 17, form: ['L','D','W','L','D'] },
+        { rank: 13, team: '토리노', played: 15, won: 4, drawn: 4, lost: 7, gd: -6, pts: 16, form: ['L','L','W','D','L'] },
+        { rank: 14, team: '몬차', played: 15, won: 4, drawn: 4, lost: 7, gd: -7, pts: 16, form: ['D','L','L','W','L'] },
+        { rank: 15, team: '레체', played: 15, won: 3, drawn: 4, lost: 8, gd: -10, pts: 13, form: ['L','D','L','W','L'] },
+        { rank: 16, team: '피오렌티나', played: 15, won: 3, drawn: 3, lost: 9, gd: -11, pts: 12, form: ['L','L','D','L','W'] },
+        { rank: 17, team: '사수올로', played: 15, won: 3, drawn: 3, lost: 9, gd: -13, pts: 12, form: ['L','D','L','L','W'] },
+        { rank: 18, team: '파르마', played: 15, won: 2, drawn: 5, lost: 8, gd: -14, pts: 11, form: ['D','L','L','D','L'] },
+        { rank: 19, team: '베네치아', played: 15, won: 2, drawn: 5, lost: 8, gd: -16, pts: 11, form: ['L','D','L','L','D'] },
+        { rank: 20, team: '우디네세', played: 15, won: 2, drawn: 3, lost: 10, gd: -24, pts: 9, form: ['L','L','L','D','L'] }
+      ],
+      ligue1: [
+        { rank: 1, team: '파리 생제르맹', played: 14, won: 11, drawn: 2, lost: 1, gd: 19, pts: 35, form: ['W','W','D','W','W'], note: '5연패 디펜딩' },
+        { rank: 2, team: '올랭피크 드 마르세유', played: 14, won: 9, drawn: 0, lost: 5, gd: 11, pts: 26, form: ['W','L','W','W','L'] },
+        { rank: 3, team: '파리 FC', played: 14, won: 7, drawn: 3, lost: 4, gd: 8, pts: 24, form: ['W','D','W','L','W'] },
+        { rank: 4, team: '올랭피크 리옹', played: 14, won: 7, drawn: 2, lost: 5, gd: 6, pts: 23, form: ['W','W','L','D','W'] },
+        { rank: 5, team: 'AS 모나코', played: 14, won: 7, drawn: 2, lost: 5, gd: 5, pts: 23, form: ['L','W','W','D','W'] },
+        { rank: 6, team: '스타드 렌', played: 14, won: 6, drawn: 5, lost: 3, gd: 4, pts: 23, form: ['D','W','D','W','D'] },
+        { rank: 7, team: '릴', played: 14, won: 6, drawn: 4, lost: 4, gd: 4, pts: 22, form: ['W','D','L','W','D'] },
+        { rank: 8, team: '로리앙', played: 14, won: 6, drawn: 4, lost: 4, gd: 2, pts: 22, form: ['D','W','W','L','D'] },
+        { rank: 9, team: '브레스트', played: 14, won: 6, drawn: 3, lost: 5, gd: 1, pts: 21, form: ['L','W','D','W','L'] },
+        { rank: 10, team: '랑스', played: 14, won: 5, drawn: 5, lost: 4, gd: 0, pts: 20, form: ['D','L','W','D','W'] },
+        { rank: 11, team: '니스', played: 14, won: 5, drawn: 5, lost: 4, gd: -1, pts: 20, form: ['W','D','L','D','W'] },
+        { rank: 12, team: '툴루즈', played: 14, won: 5, drawn: 3, lost: 6, gd: -3, pts: 18, form: ['L','W','L','D','W'] },
+        { rank: 13, team: '르망', played: 14, won: 4, drawn: 3, lost: 7, gd: -6, pts: 15, form: ['L','D','W','L','L'] },
+        { rank: 14, team: '트루아', played: 14, won: 3, drawn: 5, lost: 6, gd: -8, pts: 14, form: ['D','L','D','L','W'] },
+        { rank: 15, team: '스트라스부르', played: 14, won: 3, drawn: 4, lost: 7, gd: -9, pts: 13, form: ['L','D','L','W','L'] },
+        { rank: 16, team: '오세르', played: 14, won: 3, drawn: 4, lost: 7, gd: -10, pts: 13, form: ['L','L','D','L','W'] },
+        { rank: 17, team: '앙제', played: 14, won: 3, drawn: 2, lost: 9, gd: -11, pts: 11, form: ['L','L','W','L','L'] },
+        { rank: 18, team: '르아브르', played: 14, won: 2, drawn: 2, lost: 10, gd: -12, pts: 8, form: ['L','L','L','D','L'] }
+      ]
+    };
+
+    // =========================================================================
+    // 3. 앞으로 남은 경기 일정 (2026-12-19 ~ 2026-12-28, KST 기준)
+    // =========================================================================
+    const FIXTURES_DATA = [
+      // 12월 19일 (토)
+      { id: 'f1', league: 'epl', round: '16R', date: '2026-12-19', time: '21:30', iso: '2026-12-19T21:30:00+09:00', home: '브렌트퍼드', away: '뉴캐슬', stadium: '지테크 커뮤니티 스타디움', bigMatch: false },
+      { id: 'f2', league: 'bundesliga', round: '14R', date: '2026-12-19', time: '23:30', iso: '2026-12-19T23:30:00+09:00', home: '보루시아 도르트문트', away: '바이어 레버쿠젠', stadium: '지그날 이두나 파크', bigMatch: true },
+
+      // 12월 20일 (일)
+      { id: 'f3', league: 'epl', round: '16R', date: '2026-12-20', time: '00:00', iso: '2026-12-20T00:00:00+09:00', home: '맨체스터 시티', away: '헐 시티', stadium: '에티하드 스타디움', bigMatch: false },
+      { id: 'f4', league: 'epl', round: '16R', date: '2026-12-20', time: '02:30', iso: '2026-12-20T02:30:00+09:00', home: '리버풀', away: '토트넘', stadium: '안필드', bigMatch: true },
+      { id: 'f5', league: 'laliga', round: '17R', date: '2026-12-20', time: '05:00', iso: '2026-12-20T05:00:00+09:00', home: '바르셀로나', away: '레알 소시에다드', stadium: '스포티파이 캄 노우', bigMatch: true },
+      { id: 'f6', league: 'ligue1', round: '15R', date: '2026-12-20', time: '05:00', iso: '2026-12-20T05:00:00+09:00', home: '파리 생제르맹', away: '파리 FC', stadium: '파르크 데 프랭스', bigMatch: true },
+
+      // 12월 21일 (월)
+      { id: 'f7', league: 'epl', round: '16R', date: '2026-12-21', time: '01:30', iso: '2026-12-21T01:30:00+09:00', home: '아스널', away: '맨체스터 유나이티드', stadium: '에미레이트 스타디움', bigMatch: true },
+      { id: 'f8', league: 'seriea', round: '16R', date: '2026-12-21', time: '04:45', iso: '2026-12-21T04:45:00+09:00', home: '라치오', away: '인테르 밀란', stadium: '스타디오 올림피코', bigMatch: true },
+      { id: 'f9', league: 'laliga', round: '17R', date: '2026-12-21', time: '05:00', iso: '2026-12-21T05:00:00+09:00', home: '레알 마드리드', away: '아틀레티코 마드리드', stadium: '산티아고 베르나베우', bigMatch: true },
+
+      // 12월 22일 (화)
+      { id: 'f10', league: 'epl', round: '16R', date: '2026-12-22', time: '05:00', iso: '2026-12-22T05:00:00+09:00', home: '첼시', away: '애스턴 빌라', stadium: '스탬퍼드 브리지', bigMatch: false },
+      { id: 'f11', league: 'seriea', round: '16R', date: '2026-12-22', time: '04:45', iso: '2026-12-22T04:45:00+09:00', home: 'AC 밀란', away: 'AS 로마', stadium: '산 시로', bigMatch: true },
+
+      // 12월 26일 (토) 박싱데이
+      { id: 'f12', league: 'epl', round: '17R 박싱데이', date: '2026-12-26', time: '21:30', iso: '2026-12-26T21:30:00+09:00', home: '애스턴 빌라', away: '리즈 유나이티드', stadium: '빌라 파크', bigMatch: false },
+
+      // 12월 27일 (일) 박싱데이
+      { id: 'f13', league: 'epl', round: '17R 박싱데이', date: '2026-12-27', time: '00:00', iso: '2026-12-27T00:00:00+09:00', home: '토트넘', away: '본머스', stadium: '토트넘 홋스퍼 스타디움', bigMatch: false },
+      { id: 'f14', league: 'epl', round: '17R 박싱데이', date: '2026-12-27', time: '02:30', iso: '2026-12-27T02:30:00+09:00', home: '헐 시티', away: '리버풀', stadium: 'MKM 스타디움', bigMatch: false },
+      { id: 'f15', league: 'epl', round: '17R 박싱데이', date: '2026-12-27', time: '05:00', iso: '2026-12-27T05:00:00+09:00', home: '뉴캐슬', away: '맨체스터 시티', stadium: '세인트 제임스 파크', bigMatch: true },
+      { id: 'f16', league: 'seriea', round: '17R', date: '2026-12-27', time: '23:00', iso: '2026-12-27T23:00:00+09:00', home: '유벤투스', away: '코모 1907', stadium: '알리안츠 스타디움', bigMatch: false },
+
+      // 12월 28일 (월)
+      { id: 'f17', league: 'epl', round: '17R 박싱데이', date: '2026-12-28', time: '01:30', iso: '2026-12-28T01:30:00+09:00', home: '맨체스터 유나이티드', away: '노팅엄 포레스트', stadium: '올드 트래퍼드', bigMatch: false },
+      { id: 'f18', league: 'epl', round: '17R 박싱데이', date: '2026-12-28', time: '04:00', iso: '2026-12-28T04:00:00+09:00', home: '크리스털 팰리스', away: '아스널', stadium: '셀허스트 파크', bigMatch: false }
+    ];
+
+    // =========================================================================
+    // 4. 역대 최다 우승 클럽 TOP 5 & 최근 시즌 아카이브
+    // =========================================================================
+    const ALL_TIME_TITLES = {
+      epl: [
+        { club: '맨체스터 유나이티드', titles: 20 },
+        { club: '리버풀', titles: 20 },
+        { club: '아스널', titles: 14 },
+        { club: '맨체스터 시티', titles: 10 },
+        { club: '에버턴', titles: 9 }
+      ],
+      laliga: [
+        { club: '레알 마드리드', titles: 36 },
+        { club: '바르셀로나', titles: 29 },
+        { club: '아틀레티코 마드리드', titles: 11 },
+        { club: '아틀레틱 빌바오', titles: 8 },
+        { club: '발렌시아', titles: 6 }
+      ],
+      bundesliga: [
+        { club: '바이에른 뮌헨', titles: 35 },
+        { club: '뉘른베르크', titles: 9 },
+        { club: '보루시아 도르트문트', titles: 8 },
+        { club: '샬케 04', titles: 7 },
+        { club: '함부르크', titles: 6 }
+      ],
+      seriea: [
+        { club: '유벤투스', titles: 36 },
+        { club: '인테르 밀란', titles: 21 },
+        { club: 'AC 밀란', titles: 19 },
+        { club: '제노아', titles: 9 },
+        { club: '토리노 / 볼로냐', titles: 7 }
+      ],
+      ligue1: [
+        { club: '파리 생제르맹', titles: 14 },
+        { club: '생테티엔', titles: 10 },
+        { club: '올랭피크 드 마르세유', titles: 9 },
+        { club: 'AS 모나코 / 낭트', titles: 8 },
+        { club: '올랭피크 리옹', titles: 7 }
+      ]
+    };
+
+    const ARCHIVE_SEASONS = [
+      // 2025-26
+      { season: '2025-26', league: 'epl', champion: '아스널 (14회)', runnerUp: '맨체스터 시티', topScorer: '엘링 홀란 (27골)', note: '22년 만의 리그 우승' },
+      { season: '2025-26', league: 'laliga', champion: '바르셀로나 (29회)', runnerUp: '레알 마드리드', topScorer: '킬리안 음바페 (25골)', note: '라리가 2연패 달성' },
+      { season: '2025-26', league: 'bundesliga', champion: '바이에른 뮌헨 (35회)', runnerUp: '바이어 레버쿠젠', topScorer: '해리 케인 (36골)', note: '케인 득점왕 3연패' },
+      { season: '2025-26', league: 'seriea', champion: '인테르 밀란 (21회)', runnerUp: '나폴리', topScorer: '라우타로 마르티네스 (17골)', note: '통산 21번째 스쿠데토' },
+      { season: '2025-26', league: 'ligue1', champion: '파리 생제르맹 (14회)', runnerUp: '올랭피크 드 마르세유', topScorer: '우스만 뎀벨레 (22골)', note: '리그 1 5연패 대기록' },
+      // 2024-25
+      { season: '2024-25', league: 'epl', champion: '리버풀 (20회)', runnerUp: '아스널', topScorer: '모하메드 살라 (29골)', note: '통산 최다 우승 타이' },
+      { season: '2024-25', league: 'laliga', champion: '바르셀로나 (28회)', runnerUp: '레알 마드리드', topScorer: '킬리안 음바페 (31골)', note: '한지 플릭 체제 우승' },
+      { season: '2024-25', league: 'bundesliga', champion: '바이에른 뮌헨 (34회)', runnerUp: '바이어 레버쿠젠', topScorer: '해리 케인 (26골)', note: '왕좌 탈환' },
+      { season: '2024-25', league: 'seriea', champion: '나폴리 (4회)', runnerUp: '인테르 밀란', topScorer: '마테오 레테기 (25골)', note: '콘테 감독 우승' },
+      { season: '2024-25', league: 'ligue1', champion: '파리 생제르맹 (13회)', runnerUp: '올랭피크 드 마르세유', topScorer: '우스만 뎀벨레 (21골)', note: '리그 4연패' },
+      // 2023-24
+      { season: '2023-24', league: 'epl', champion: '맨체스터 시티 (10회)', runnerUp: '아스널', topScorer: '엘링 홀란 (27골)', note: 'EPL 사상 첫 4연패' },
+      { season: '2023-24', league: 'laliga', champion: '레알 마드리드 (36회)', runnerUp: '바르셀로나', topScorer: '아르템 도우비크 (24골)', note: '통산 36회 우승' },
+      { season: '2023-24', league: 'bundesliga', champion: '바이어 레버쿠젠 (1회)', runnerUp: '슈투트가르트', topScorer: '해리 케인 (36골)', note: '사상 첫 무패 우승' },
+      { season: '2023-24', league: 'seriea', champion: '인테르 밀란 (20회)', runnerUp: 'AC 밀란', topScorer: '라우타로 마르티네스 (24골)', note: '세컨드 스타 달성' },
+      { season: '2023-24', league: 'ligue1', champion: '파리 생제르맹 (12회)', runnerUp: 'AS 모나코', topScorer: '킬리안 음바페 (27골)', note: '리그 3연패' },
+      // 2022-23
+      { season: '2022-23', league: 'epl', champion: '맨체스터 시티 (9회)', runnerUp: '아스널', topScorer: '엘링 홀란 (36골)', note: '트레블 달성 시즌' },
+      { season: '2022-23', league: 'laliga', champion: '바르셀로나 (27회)', runnerUp: '레알 마드리드', topScorer: '로베르트 레반도프스키 (23골)', note: '4년 만의 우승' },
+      { season: '2022-23', league: 'bundesliga', champion: '바이에른 뮌헨 (33회)', runnerUp: '보루시아 도르트문트', topScorer: '퓔크루크 / 은쿤쿠 (16골)', note: '11연패 대기록' },
+      { season: '2022-23', league: 'seriea', champion: '나폴리 (3회)', runnerUp: '라치오', topScorer: '빅터 오시멘 (26골)', note: '33년 만의 우승' },
+      { season: '2022-23', league: 'ligue1', champion: '파리 생제르맹 (11회)', runnerUp: '랑스', topScorer: '킬리안 음바페 (29골)', note: '최다 우승 단독 1위' },
+      // 2021-22
+      { season: '2021-22', league: 'epl', champion: '맨체스터 시티 (8회)', runnerUp: '리버풀', topScorer: '손흥민 / 살라 (23골)', note: '아시아인 최초 득점왕' },
+      { season: '2021-22', league: 'laliga', champion: '레알 마드리드 (35회)', runnerUp: '바르셀로나', topScorer: '카림 벤제마 (27골)', note: '라리가·UCL 더블' },
+      { season: '2021-22', league: 'bundesliga', champion: '바이에른 뮌헨 (32회)', runnerUp: '보루시아 도르트문트', topScorer: '로베르트 레반도프스키 (35골)', note: '분데스리가 10연패' },
+      { season: '2021-22', league: 'seriea', champion: 'AC 밀란 (19회)', runnerUp: '인테르 밀란', topScorer: '치로 임모빌레 (27골)', note: '11년 만의 스쿠데토' },
+      { season: '2021-22', league: 'ligue1', champion: '파리 생제르맹 (10회)', runnerUp: '올랭피크 드 마르세유', topScorer: '킬리안 음바페 (28골)', note: '통산 10회 우승' },
+      // 2020-21
+      { season: '2020-21', league: 'epl', champion: '맨체스터 시티 (7회)', runnerUp: '맨체스터 유나이티드', topScorer: '해리 케인 (23골)', note: '케인 득점·도움왕' },
+      { season: '2020-21', league: 'laliga', champion: '아틀레티코 마드리드 (11회)', runnerUp: '레알 마드리드', topScorer: '리오넬 메시 (30골)', note: '7년 만의 우승' },
+      { season: '2020-21', league: 'bundesliga', champion: '바이에른 뮌헨 (31회)', runnerUp: 'RB 라이프치히', topScorer: '로베르트 레반도프스키 (41골)', note: '단일 시즌 최다골 신기록' },
+      { season: '2020-21', league: 'seriea', champion: '인테르 밀란 (19회)', runnerUp: 'AC 밀란', topScorer: '크리스티아누 호날두 (29골)', note: '11년 만의 우승' },
+      { season: '2020-21', league: 'ligue1', champion: '릴 (4회)', runnerUp: '파리 생제르맹', topScorer: '킬리안 음바페 (27골)', note: 'PSG 독주 저지' }
+    ];
+
+    // =========================================================================
+    // 5. 앱 상태 관리
+    // =========================================================================
+    let currentTab = 'dashboard';
+    let selectedStandingsLeague = 'epl';
+    let selectedFixturesLeague = 'all';
+    let showFavOnly = false;
+    let selectedArchiveChartLeague = 'epl';
+    let favoriteFixtures = new Set(['f4', 'f7', 'f8']); // 기본 관심 빅매치
+
+    // 시뮬레이션 기준 시각: 2026년 12월 19일 21:05:00 KST
+    let simulatedNow = new Date('2026-12-19T21:05:00+09:00').getTime();
+
+    // =========================================================================
+    // 6. 네비게이션 전환
+    // =========================================================================
+    function switchTab(tabId) {
+      currentTab = tabId;
+      ['dashboard', 'standings', 'fixtures', 'archive'].forEach(id => {
+        const el = document.getElementById(`view-${id}`);
+        if (el) el.classList.toggle('hidden', id !== tabId);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.nav === tabId;
+        btn.className = `nav-btn shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 ${
+          isActive
+            ? 'bg-[#00FF85] text-navy-950 shadow-md shadow-emerald-500/20'
+            : 'text-slate-300 hover:text-white hover:bg-white/5'
+        }`;
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 7. 대시보드 렌더링
+    // =========================================================================
+    function renderDashboard() {
+      // 1) 5대 리그 현재 1위 팀 카드
+      const leadersGrid = document.getElementById('dashboard-leaders-grid');
+      leadersGrid.innerHTML = Object.values(LEAGUES).map(league => {
+        const leader = STANDINGS_DATA[league.id][0];
+        return `
+          <div onclick="openTeamModal('${league.id}', '${leader.team}')"
+            class="cursor-pointer glass-card rounded-2xl p-4 hover:border-white/25 transition group relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-1" style="background:${league.primary}"></div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${league.badgeBg}">${league.shortName}</span>
+              <span class="text-[11px] text-slate-400">${league.round}</span>
+            </div>
+            <div class="font-extrabold text-base text-white group-hover:text-[#00FF85] transition truncate">${leader.team}</div>
+            <div class="text-xs text-slate-400 mt-0.5">${leader.played}전 ${leader.won}승 ${leader.drawn}무 ${leader.lost}패</div>
+            <div class="mt-4 pt-3 border-t border-white/10 flex items-end justify-between">
+              <div>
+                <div class="text-[10px] text-slate-400">승점</div>
+                <div class="text-2xl font-black text-white leading-none">${leader.pts}<span class="text-xs font-semibold text-slate-400 ml-0.5">점</span></div>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] text-slate-400">득실차</div>
+                <div class="text-sm font-bold text-[#00FF85]">+${leader.gd}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 2) 이번 주 빅매치 하이라이트 (상위 5개)
+      const bigMatches = FIXTURES_DATA.filter(f => f.bigMatch).slice(0, 5);
+      const bigMatchContainer = document.getElementById('dashboard-bigmatches');
+      bigMatchContainer.innerHTML = bigMatches.map(f => {
+        const league = LEAGUES[f.league];
+        return `
+          <div class="p-3.5 rounded-xl bg-navy-950/70 border border-white/5 hover:border-white/15 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold border shrink-0 ${league.badgeBg}">${league.shortName}</span>
+              <div>
+                <div class="font-bold text-sm text-white flex items-center gap-1.5">
+                  <span>${f.home}</span>
+                  <span class="text-xs text-slate-500 font-normal">vs</span>
+                  <span>${f.away}</span>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-0.5">
+                  <i class="fa-solid fa-location-dot mr-1 text-slate-500"></i>${f.stadium}
+                </div>
+              </div>
+            </div>
+            <div class="flex sm:flex-col items-center sm:items-end justify-between gap-1 shrink-0">
+              <span class="text-xs font-bold text-amber-400">${f.date.slice(5).replace('-', '/')} ${f.time} KST</span>
+              <span class="text-[11px] font-mono text-[#00FF85] countdown-label" data-iso="${f.iso}">계산 중...</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 3) 선두 팀 경기당 승점(PPG) 비교 차트
+      const ppgContainer = document.getElementById('dashboard-ppg-chart');
+      ppgContainer.innerHTML = Object.values(LEAGUES).map(league => {
+        const leader = STANDINGS_DATA[league.id][0];
+        const ppg = (leader.pts / leader.played).toFixed(2);
+        const pct = Math.min(100, (ppg / 3.0) * 100);
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-white">${leader.team}</span>
+                <span class="text-slate-500">(${league.shortName})</span>
+              </div>
+              <span class="font-mono font-bold text-slate-200">${ppg} <span class="text-[10px] text-slate-400">점/경기</span></span>
+            </div>
+            <div class="w-full h-2.5 bg-navy-950 rounded-full overflow-hidden border border-white/5">
+              <div class="h-full rounded-full transition-all duration-700" style="width:${pct}%; background:${league.barColor}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 8. 실시간 순위표 렌더링
+    // =========================================================================
+    function renderStandingsTabs() {
+      const container = document.getElementById('standings-league-tabs');
+      container.innerHTML = Object.values(LEAGUES).map(league => {
+        const active = league.id === selectedStandingsLeague;
+        return `
+          <button onclick="selectStandingsLeague('${league.id}')"
+            class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-2 ${
+              active
+                ? 'bg-white text-navy-950 border-white shadow-md'
+                : 'bg-navy-900 text-slate-300 border-white/10 hover:bg-navy-800'
+            }">
+            <span class="w-2 h-2 rounded-full" style="background:${league.primary}"></span>
+            ${league.name}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectStandingsLeague(leagueId) {
+      selectedStandingsLeague = leagueId;
+      renderStandingsTabs();
+      renderStandingsTable();
+    }
+
+    function renderStandingsTable() {
+      const league = LEAGUES[selectedStandingsLeague];
+      const banner = document.getElementById('standings-league-banner');
+      banner.style.background = `linear-gradient(135deg, ${league.bgAccent} 0%, #131A2A 100%)`;
+      banner.innerHTML = `
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold border ${league.badgeBg}">${league.shortName}</span>
+            <span class="text-xs text-slate-300">${league.country} · ${league.round}</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-black text-white mt-1.5">2026-27 ${league.name} 실시간 순위</h2>
+        </div>
+        <div class="flex items-center gap-4 text-xs">
+          <div class="px-3 py-2 rounded-xl bg-black/30 border border-white/10">
+            <div class="text-slate-400">현재 1위</div>
+            <div class="font-bold text-white text-sm mt-0.5">${STANDINGS_DATA[league.id][0].team} (${STANDINGS_DATA[league.id][0].pts}점)</div>
+          </div>
+        </div>
+      `;
+
+      const query = document.getElementById('standings-search').value.trim().toLowerCase();
+      const sortBy = document.getElementById('standings-sort').value;
+
+      let rows = [...STANDINGS_DATA[league.id]];
+      if (query) {
+        rows = rows.filter(r => r.team.toLowerCase().includes(query));
+      }
+      if (sortBy === 'gd') rows.sort((a, b) => b.gd - a.gd);
+      else if (sortBy === 'won') rows.sort((a, b) => b.won - a.won);
+      else rows.sort((a, b) => a.rank - b.rank);
+
+      const tbody = document.getElementById('standings-tbody');
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400">검색 결과가 없습니다.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        let indicatorColor = 'bg-transparent';
+        if (r.rank <= league.uclSpots) indicatorColor = 'bg-emerald-400';
+        else if (r.rank === league.uelSpots) indicatorColor = 'bg-sky-400';
+        else if (r.rank >= league.relegationStart) indicatorColor = 'bg-rose-500';
+
+        const gdText = r.gd > 0 ? `+${r.gd}` : `${r.gd}`;
+        const gdClass = r.gd > 0 ? 'text-emerald-400' : r.gd < 0 ? 'text-rose-400' : 'text-slate-400';
+
+        const formBadges = r.form.map(res => {
+          const cls = res === 'W' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
+            : res === 'D' ? 'bg-slate-500/20 text-slate-300 border-slate-500/30'
+            : 'bg-rose-500/20 text-rose-400 border-rose-500/30';
+          const label = res === 'W' ? '승' : res === 'D' ? '무' : '패';
+          return `<span class="inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-bold border ${cls}">${label}</span>`;
+        }).join('');
+
+        return `
+          <tr onclick="openTeamModal('${league.id}', '${r.team}')" class="hover:bg-white/[0.04] cursor-pointer transition relative">
+            <td class="py-3 pl-4 pr-2 text-center font-bold text-slate-200 relative">
+              <span class="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r ${indicatorColor}"></span>
+              ${r.rank}
+            </td>
+            <td class="py-3 px-3 font-bold text-white">
+              <div class="flex items-center gap-2">
+                <span>${r.team}</span>
+                ${r.note ? `<span class="hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/30">${r.note}</span>` : ''}
+              </div>
+            </td>
+            <td class="py-3 px-2 text-center text-slate-300">${r.played}</td>
+            <td class="py-3 px-2 text-center text-slate-300">${r.won}</td>
+            <td class="py-3 px-2 text-center text-slate-400">${r.drawn}</td>
+            <td class="py-3 px-2 text-center text-slate-400">${r.lost}</td>
+            <td class="py-3 px-2 text-center font-semibold ${gdClass}">${gdText}</td>
+            <td class="py-3 px-3 text-center font-black text-white text-base">${r.pts}</td>
+            <td class="py-3 px-4 text-center hidden md:table-cell">
+              <div class="flex items-center justify-center gap-1">${formBadges}</div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 9. 남은 경기 일정 렌더링 & 카운트다운
+    // =========================================================================
+    function renderFixturesFilterButtons() {
+      const container = document.getElementById('fixtures-league-filters');
+      const items = [{ id: 'all', name: '전체 리그' }, ...Object.values(LEAGUES)];
+      container.innerHTML = items.map(item => {
+        const active = item.id === selectedFixturesLeague;
+        return `
+          <button onclick="selectFixturesLeague('${item.id}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+              active
+                ? 'bg-[#00FF85] text-navy-950 border-[#00FF85]'
+                : 'bg-navy-950 text-slate-300 border-white/10 hover:bg-navy-800'
+            }">
+            ${item.name}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectFixturesLeague(leagueId) {
+      selectedFixturesLeague = leagueId;
+      renderFixturesFilterButtons();
+      renderFixtures();
+    }
+
+    function toggleFavOnly() {
+      showFavOnly = !showFavOnly;
+      const btn = document.getElementById('fav-only-btn');
+      if (showFavOnly) {
+        btn.classList.add('border-amber-400', 'text-amber-400', 'bg-amber-400/10');
+        btn.innerHTML = '<i class="fa-solid fa-star"></i> 관심 경기만';
+      } else {
+        btn.classList.remove('border-amber-400', 'text-amber-400', 'bg-amber-400/10');
+        btn.innerHTML = '<i class="fa-regular fa-star"></i> 관심 경기만';
+      }
+      renderFixtures();
+    }
+
+    function toggleFavoriteFixture(fixtureId) {
+      if (favoriteFixtures.has(fixtureId)) {
+        favoriteFixtures.delete(fixtureId);
+        showToast('관심 경기 알림이 해제되었습니다.');
+      } else {
+        favoriteFixtures.add(fixtureId);
+        showToast('관심 경기로 등록되었습니다! 킥오프 전 알림 표시');
+      }
+      renderFixtures();
+    }
+
+    function renderFixtures() {
+      const dateFilter = document.getElementById('fixtures-date-filter').value;
+      let list = [...FIXTURES_DATA];
+
+      if (selectedFixturesLeague !== 'all') {
+        list = list.filter(f => f.league === selectedFixturesLeague);
+      }
+      if (dateFilter !== 'all') {
+        list = list.filter(f => f.date === dateFilter);
+      }
+      if (showFavOnly) {
+        list = list.filter(f => favoriteFixtures.has(f.id));
+      }
+
+      const container = document.getElementById('fixtures-list');
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="glass-card rounded-2xl p-10 text-center text-slate-400">
+            <i class="fa-regular fa-calendar-xmark text-3xl mb-3 text-slate-500"></i>
+            <p class="text-sm">선택한 조건에 해당하는 예정 경기가 없습니다.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // 날짜별 그룹화
+      const grouped = {};
+      list.forEach(f => {
+        if (!grouped[f.date]) grouped[f.date] = [];
+        grouped[f.date].push(f);
+      });
+
+      const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+
+      container.innerHTML = Object.entries(grouped).map(([dateStr, matches]) => {
+        const d = new Date(dateStr + 'T00:00:00+09:00');
+        const formattedDate = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${dayNames[d.getDay()]})`;
+
+        const cards = matches.map(m => {
+          const league = LEAGUES[m.league];
+          const isFav = favoriteFixtures.has(m.id);
+          return `
+            <div class="glass-card rounded-2xl p-4 sm:p-5 hover:border-white/20 transition flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="flex items-start sm:items-center gap-3.5">
+                <div class="text-center px-3 py-2 rounded-xl bg-navy-950 border border-white/10 shrink-0 min-w-[74px]">
+                  <div class="text-sm font-black text-white">${m.time}</div>
+                  <div class="text-[10px] font-semibold text-slate-400">KST</div>
+                </div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${league.badgeBg}">${league.shortName} ${m.round}</span>
+                    ${m.bigMatch ? `<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-rose-500/20 text-rose-400 border border-rose-500/30"><i class="fa-solid fa-fire mr-1"></i>BIG MATCH</span>` : ''}
+                  </div>
+                  <div class="text-base sm:text-lg font-extrabold text-white flex flex-wrap items-center gap-2">
+                    <button onclick="openTeamModal('${m.league}', '${m.home}')" class="hover:text-[#00FF85] transition">${m.home}</button>
+                    <span class="text-xs font-semibold text-slate-500">vs</span>
+                    <button onclick="openTeamModal('${m.league}', '${m.away}')" class="hover:text-[#00FF85] transition">${m.away}</button>
+                  </div>
+                  <div class="text-xs text-slate-400 mt-1">
+                    <i class="fa-solid fa-stadium mr-1 text-slate-500"></i>${m.stadium}
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between md:justify-end gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-white/5">
+                <div class="text-left md:text-right">
+                  <div class="text-[10px] text-slate-400">킥오프까지</div>
+                  <div class="text-xs sm:text-sm font-mono font-bold text-[#00FF85] countdown-label" data-iso="${m.iso}">계산 중...</div>
+                </div>
+                <button onclick="toggleFavoriteFixture('${m.id}')" title="관심 경기 알림 토글"
+                  class="w-10 h-10 rounded-xl border flex items-center justify-center transition ${
+                    isFav
+                      ? 'bg-amber-400/15 border-amber-400/50 text-amber-400'
+                      : 'bg-navy-950 border-white/10 text-slate-400 hover:text-amber-300'
+                  }">
+                  <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-star"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-3">
+            <div class="flex items-center gap-2 text-sm font-extrabold text-slate-300 pl-1">
+              <i class="fa-regular fa-calendar text-[#00FF85]"></i>
+              <span>${formattedDate}</span>
+            </div>
+            <div class="space-y-3">${cards}</div>
+          </div>
+        `;
+      }).join('');
+
+      updateCountdowns();
+    }
+
+    function updateCountdowns() {
+      document.querySelectorAll('.countdown-label').forEach(el => {
+        const target = new Date(el.dataset.iso).getTime();
+        const diff = target - simulatedNow;
+        if (diff <= 0) {
+          el.textContent = '경기 진행 중 / 종료';
+          el.classList.replace('text-[#00FF85]', 'text-amber-400');
+          return;
+        }
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / (1000 * 60)) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        if (days > 0) {
+          el.textContent = `${days}일 ${String(hours).padStart(2, '0')}시간 ${String(mins).padStart(2, '0')}분`;
+        } else {
+          el.textContent = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+      });
+    }
+
+    // =========================================================================
+    // 10. 역대 성적 & 아카이브 렌더링
+    // =========================================================================
+    function renderArchiveChartTabs() {
+      const container = document.getElementById('archive-chart-tabs');
+      container.innerHTML = Object.values(LEAGUES).map(league => {
+        const active = league.id === selectedArchiveChartLeague;
+        return `
+          <button onclick="selectArchiveChartLeague('${league.id}')"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+              active
+                ? 'bg-white text-navy-950 border-white'
+                : 'bg-navy-950 text-slate-300 border-white/10 hover:bg-navy-800'
+            }">
+            ${league.shortName}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectArchiveChartLeague(leagueId) {
+      selectedArchiveChartLeague = leagueId;
+      renderArchiveChartTabs();
+      renderArchiveBarChart();
+    }
+
+    function renderArchiveBarChart() {
+      const league = LEAGUES[selectedArchiveChartLeague];
+      const data = ALL_TIME_TITLES[selectedArchiveChartLeague];
+      const maxTitles = data[0].titles;
+
+      const container = document.getElementById('archive-bar-chart');
+      container.innerHTML = data.map((item, idx) => {
+        const pct = Math.max(12, (item.titles / maxTitles) * 100);
+        return `
+          <div class="flex items-center gap-3 sm:gap-4">
+            <div class="w-6 text-center font-black text-sm ${idx === 0 ? 'text-amber-400' : 'text-slate-400'}">${idx + 1}</div>
+            <div class="w-36 sm:w-44 text-xs sm:text-sm font-bold text-white truncate">${item.club}</div>
+            <div class="flex-1 h-7 bg-navy-950 rounded-lg overflow-hidden border border-white/5 relative flex items-center">
+              <div class="h-full rounded-lg transition-all duration-700 flex items-center justify-end pr-2.5"
+                style="width:${pct}%; background: linear-gradient(90deg, ${league.bgAccent}, ${league.barColor});">
+                <span class="text-xs font-black text-white drop-shadow">${item.titles}회</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderArchiveTable() {
+      const leagueFilter = document.getElementById('archive-league-filter').value;
+      const query = document.getElementById('archive-search').value.trim().toLowerCase();
+
+      let rows = [...ARCHIVE_SEASONS];
+      if (leagueFilter !== 'all') {
+        rows = rows.filter(r => r.league === leagueFilter);
+      }
+      if (query) {
+        rows = rows.filter(r =>
+          r.season.toLowerCase().includes(query) ||
+          r.champion.toLowerCase().includes(query) ||
+          r.runnerUp.toLowerCase().includes(query) ||
+          r.topScorer.toLowerCase().includes(query) ||
+          r.note.toLowerCase().includes(query)
+        );
+      }
+
+      const tbody = document.getElementById('archive-tbody');
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">일치하는 아카이브 기록이 없습니다.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const league = LEAGUES[r.league];
+        return `
+          <tr class="hover:bg-white/[0.03] transition">
+            <td class="py-3.5 px-4 font-mono font-bold text-amber-400">${r.season}</td>
+            <td class="py-3.5 px-4">
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold border ${league.badgeBg}">${league.name}</span>
+            </td>
+            <td class="py-3.5 px-4 font-extrabold text-white">
+              <i class="fa-solid fa-trophy text-amber-400 text-xs mr-1.5"></i>${r.champion}
+            </td>
+            <td class="py-3.5 px-4 text-slate-300">${r.runnerUp}</td>
+            <td class="py-3.5 px-4 text-emerald-300 font-semibold">${r.topScorer}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-400 hidden lg:table-cell">${r.note}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 11. 팀 상세 요약 모달
+    // =========================================================================
+    function openTeamModal(leagueId, teamName) {
+      const league = LEAGUES[leagueId];
+      const teamData = STANDINGS_DATA[leagueId]?.find(t => t.team === teamName);
+      if (!teamData) return;
+
+      const nextMatch = FIXTURES_DATA.find(f => f.home === teamName || f.away === teamName);
+      const gdText = teamData.gd > 0 ? `+${teamData.gd}` : `${teamData.gd}`;
+
+      const modalContent = document.getElementById('team-modal-content');
+      modalContent.innerHTML = `
+        <div class="flex items-center gap-2 mb-2">
+          <span class="px-2 py-0.5 rounded text-[11px] font-bold border ${league.badgeBg}">${league.name}</span>
+          <span class="text-xs text-slate-400">${league.round}</span>
+        </div>
+        <h3 class="text-2xl font-black text-white">${teamData.team}</h3>
+        ${teamData.note ? `<p class="text-xs text-amber-400 font-semibold mt-1">${teamData.note}</p>` : ''}
+
+        <div class="grid grid-cols-3 gap-3 my-5">
+          <div class="p-3 rounded-xl bg-navy-950 border border-white/10 text-center">
+            <div class="text-[11px] text-slate-400">현재 순위</div>
+            <div class="text-xl font-black text-white mt-0.5">${teamData.rank}위</div>
+          </div>
+          <div class="p-3 rounded-xl bg-navy-950 border border-white/10 text-center">
+            <div class="text-[11px] text-slate-400">승점</div>
+            <div class="text-xl font-black text-[#00FF85] mt-0.5">${teamData.pts}점</div>
+          </div>
+          <div class="p-3 rounded-xl bg-navy-950 border border-white/10 text-center">
+            <div class="text-[11px] text-slate-400">득실차</div>
+            <div class="text-xl font-black text-white mt-0.5">${gdText}</div>
+          </div>
+        </div>
+
+        <div class="text-xs text-slate-300 flex items-center justify-between py-2.5 border-y border-white/10">
+          <span>시즌 전적</span>
+          <span class="font-bold text-white">${teamData.played}전 ${teamData.won}승 ${teamData.drawn}무 ${teamData.lost}패</span>
+        </div>
+
+        <div class="mt-4">
+          <div class="text-xs font-bold text-slate-400 mb-2">다음 예정 경기 (KST)</div>
+          ${nextMatch ? `
+            <div class="p-3.5 rounded-xl bg-navy-950 border border-white/10">
+              <div class="text-xs font-bold text-amber-400 mb-1">${nextMatch.date} ${nextMatch.time} · ${nextMatch.round}</div>
+              <div class="font-bold text-sm text-white">${nextMatch.home} vs ${nextMatch.away}</div>
+              <div class="text-[11px] text-slate-400 mt-1"><i class="fa-solid fa-location-dot mr-1"></i>${nextMatch.stadium}</div>
+            </div>
+          ` : `
+            <div class="p-3.5 rounded-xl bg-navy-950 border border-white/10 text-xs text-slate-400">
+              12월 말 예정된 주요 일정이 곧 업데이트됩니다.
+            </div>
+          `}
+        </div>
+      `;
+
+      const modal = document.getElementById('team-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTeamModal() {
+      const modal = document.getElementById('team-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // 모달 배경 클릭 시 닫기
+    document.getElementById('team-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'team-modal') closeTeamModal();
+    });
+
+    // =========================================================================
+    // 12. 실시간 새로고침 시뮬레이션 & 토스트
+    // =========================================================================
+    function simulateRefresh() {
+      const icon = document.getElementById('refresh-icon');
+      icon.classList.add('fa-spin');
+
+      setTimeout(() => {
+        icon.classList.remove('fa-spin');
+        const nowDate = new Date(simulatedNow);
+        const pad = n => String(n).padStart(2, '0');
+        const ts = `${nowDate.getFullYear()}.${pad(nowDate.getMonth() + 1)}.${pad(nowDate.getDate())} ${pad(nowDate.getHours())}:${pad(nowDate.getMinutes())}:${pad(nowDate.getSeconds())} KST`;
+        document.getElementById('last-updated-time').textContent = ts;
+        showToast('5대 리그 실시간 데이터가 최신 상태로 동기화되었습니다.');
+      }, 650);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 13. 초기화 및 실시간 타이머
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      switchTab('dashboard');
+      renderDashboard();
+      renderStandingsTabs();
+      renderStandingsTable();
+      renderFixturesFilterButtons();
+      renderFixtures();
+      renderArchiveChartTabs();
+      renderArchiveBarChart();
+      renderArchiveTable();
+
+      // 1초마다 시뮬레이션 시계 및 킥오프 카운트다운 갱신
+      setInterval(() => {
+        simulatedNow += 1000;
+        updateCountdowns();
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
